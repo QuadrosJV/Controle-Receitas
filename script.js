@@ -304,9 +304,8 @@
       page.style.animation = '';
     }
 
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    const navItem = document.querySelector('[data-page="' + pageName + '"]');
-    if (navItem) navItem.classList.add('active');
+    document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('[data-page="' + pageName + '"]').forEach(n => n.classList.add('active'));
 
     // Close mobile menu
     closeMobileMenu();
@@ -1202,7 +1201,7 @@
     loadData();
 
     // Navigation
-    document.querySelectorAll('.nav-item').forEach(item => {
+    document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(item => {
       item.addEventListener('click', function (e) {
         e.preventDefault();
         const page = this.dataset.page;
@@ -1213,6 +1212,9 @@
         navigateTo(page);
       });
     });
+
+    // PWA install & Service Worker
+    initPWA();
 
     // Mobile menu
     document.getElementById('hamburger').addEventListener('click', openMobileMenu);
@@ -1325,6 +1327,59 @@
 
     // Render dashboard
     navigateTo('dashboard');
+  }
+
+  // ========== PWA & MOBILE APP ==========
+  let deferredInstallPrompt = null;
+
+  function initPWA() {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const headerBtn = document.getElementById('btnInstallApp');
+    const settingsBtn = document.getElementById('btnInstallSettings');
+    const installDesc = document.getElementById('installAppDesc');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    if (isStandalone) {
+      if (headerBtn) headerBtn.style.display = 'none';
+      if (settingsBtn) settingsBtn.style.display = 'none';
+      if (installDesc) installDesc.textContent = 'O aplicativo já está instalado e rodando em modo app no seu dispositivo.';
+      return;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (headerBtn) headerBtn.style.display = 'inline-flex';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (headerBtn) headerBtn.style.display = 'none';
+      if (settingsBtn) settingsBtn.style.display = 'none';
+      if (installDesc) installDesc.textContent = 'Aplicativo instalado com sucesso na tela inicial!';
+      showToast('Aplicativo instalado com sucesso!', 'success');
+    });
+
+    function triggerInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+          if (headerBtn) headerBtn.style.display = 'none';
+        });
+      } else if (isIos) {
+        showToast('No iPhone/iPad: toque em Compartilhar e depois em "Adicionar à Tela de Início".', 'warning');
+      } else {
+        showToast('No menu do navegador, toque em "Instalar aplicativo" ou "Adicionar à tela inicial".', 'warning');
+      }
+    }
+
+    headerBtn?.addEventListener('click', triggerInstall);
+    settingsBtn?.addEventListener('click', triggerInstall);
   }
 
   // Start

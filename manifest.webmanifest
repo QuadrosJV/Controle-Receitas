@@ -1,0 +1,26 @@
+{
+  "name": "JL Delícias em Camadas — Gestão de Receitas",
+  "short_name": "JL Delícias",
+  "description": "Sistema profissional de ficha técnica, custos e gerenciamento de receitas da JL Delícias em Camadas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#800040",
+  "background_color": "#fdf8fa",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

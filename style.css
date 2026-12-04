@@ -76,6 +76,7 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -84,7 +85,13 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
+}
+
+button, a, input, select, textarea {
+  touch-action: manipulation;
 }
 
 h1, h2, h3, h4 {
@@ -228,14 +235,109 @@ img {
   top: 0;
   left: 0;
   right: 0;
-  height: var(--header-height);
+  height: calc(var(--header-height) + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
   background: var(--white);
   border-bottom: 1px solid var(--border-light);
   z-index: 90;
   align-items: center;
-  padding: 0 16px;
+  padding-left: 16px;
+  padding-right: 16px;
   gap: 12px;
   box-shadow: var(--shadow-sm);
+}
+
+.mobile-install-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: none;
+  background: linear-gradient(135deg, var(--wine), var(--wine-light));
+  color: var(--white);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(128, 0, 64, 0.2);
+}
+
+/* --- Mobile Bottom Navigation --- */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border-light);
+  box-shadow: 0 -4px 20px rgba(128, 0, 64, 0.08);
+  z-index: 95;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  justify-content: space-around;
+  align-items: flex-end;
+}
+
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+
+.bottom-nav-item svg {
+  transition: transform var(--duration) var(--ease);
+}
+
+.bottom-nav-item:active {
+  transform: scale(0.94);
+}
+
+.bottom-nav-item.active {
+  color: var(--wine);
+  font-weight: 600;
+}
+
+.bottom-nav-item.active svg {
+  transform: translateY(-1px);
+}
+
+.bottom-nav-fab {
+  position: relative;
+  margin-top: -18px;
+}
+
+.fab-circle {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--wine), var(--wine-light));
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(128, 0, 64, 0.35);
+  border: 3px solid var(--white);
+  transition: transform var(--duration) var(--ease);
+}
+
+.bottom-nav-fab.active .fab-circle {
+  transform: scale(1.06);
 }
 
 .hamburger {
@@ -1682,9 +1784,21 @@ img {
     display: flex;
   }
 
+  .mobile-bottom-nav {
+    display: flex;
+  }
+
   .main-content {
     margin-left: 0;
-    padding: 80px 16px 24px;
+    padding: calc(var(--header-height) + env(safe-area-inset-top) + 18px) 16px calc(86px + env(safe-area-inset-bottom));
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea,
+  .search-input-wrap input,
+  .ingredients-table tbody td input {
+    font-size: 16px;
   }
 
   .page-header {
@@ -1767,6 +1881,7 @@ img {
   }
 
   .toast-container {
+    top: calc(var(--header-height) + env(safe-area-inset-top) + 12px);
     left: 16px;
     right: 16px;
   }
@@ -1823,7 +1938,7 @@ img {
 
 /* --- Print --- */
 @media print {
-  .sidebar, .mobile-header, .sidebar-overlay {
+  .sidebar, .mobile-header, .sidebar-overlay, .mobile-bottom-nav, .mobile-install-btn {
     display: none !important;
   }
   .main-content {
