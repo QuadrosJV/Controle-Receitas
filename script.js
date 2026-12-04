@@ -1307,8 +1307,9 @@
 
     // Confirm modal
     document.getElementById('confirmOk').addEventListener('click', () => {
+      const cb = confirmCallback;
       hideConfirm();
-      if (confirmCallback) confirmCallback();
+      if (cb) cb();
     });
     document.getElementById('confirmCancel').addEventListener('click', hideConfirm);
     document.getElementById('confirmModal').addEventListener('click', function (e) {
